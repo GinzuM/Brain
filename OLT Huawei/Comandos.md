@@ -6,143 +6,221 @@ Guia rápido de comandos CLI para operação e troubleshooting via Guacamole/SSH
 
 ## 1. Navegação, Privilégio e Sistema
 
+Entra no modo privilegiado da OLT (habilita comandos de diagnóstico avançado e acesso à configuração):
+```text
 enable
-Entra no modo privilegiado da OLT (habilita comandos de diagnóstico avançado e acesso à configuração).
+```
 
+Entra no modo de configuração global (necessário para acessar interfaces GPON, alterar configs ou rodar alguns displays específicos):
+```text
 config
-Entra no modo de configuração global (necessário para acessar interfaces GPON, alterar configs ou rodar alguns displays específicos).
+```
 
+Volta um nível na hierarquia de menus (por exemplo, sai de uma interface GPON e volta para o modo config):
+```text
 quit
-Volta um nível na hierarquia de menus (por exemplo, sai de uma interface GPON e volta para o modo config).
+```
 
+Sai direto de qualquer subnível e volta imediatamente para o modo privilegiado (`enable`):
+```text
 return
-Sai direto de qualquer subnível e volta imediatamente para o modo privilegiado (enable).
+```
 
+Desativa ou controla a paginação automática (`---- More ----`), útil quando você quer listar muitas ONUs ou logs sem ficar apertando espaço toda hora (ou use `scroll 512` / `undo smart`):
+```text
 scroll
-Desativa ou controla a paginação automática ("---- More ----"), útil quando você quer listar muitas ONUs ou logs sem ficar apertando espaço toda hora. (Para desativar de vez na sessão: scroll 512 ou undo smart).
+```
 
+Mostra todas as placas instaladas no chassi (frame 0), incluindo o slot, modelo da placa (GPON, controle, uplink) e se está normal, offline ou com falha:
+```text
 display board 0
-Mostra todas as placas instaladas no chassi (frame 0), incluindo o slot, modelo da placa (GPON, controle, uplink) e se está normal, offline ou com falha.
+```
 
+Mostra o uso atual de CPU da placa especificada no slot `X` (útil para checar sobrecarga na placa controladora ou de serviço):
+```text
 display cpu 0/X
-Mostra o uso atual de CPU da placa especificada no slot X (útil para checar sobrecarga na placa controladora ou de serviço).
+```
 
+Mostra o percentual de uso de memória RAM da placa no slot `X`:
+```text
 display memory 0/X
-Mostra o percentual de uso de memória RAM da placa no slot X.
+```
 
+Exibe a temperatura atual das placas do chassi para checar superaquecimento:
+```text
 display temperature 0
-Exibe a temperatura atual das placas do chassi para checar superaquecimento.
+```
 
+Mostra toda a configuração que está rodando atualmente na memória da OLT (pode filtrar por seção, ex: `display current-configuration ont 0/1/0 10`):
+```text
 display current-configuration
-Mostra toda a configuração que está rodando atualmente na memória da OLT. (Pode filtrar por seção, ex: display current-configuration ont 0/1/0 10).
+```
 
+Salva a configuração atual da memória RAM para a memória flash (sem isso, qualquer alteração feita se perde se a OLT reiniciar):
+```text
 save
-Salva a configuração atual da memória RAM para a memória flash. Sem isso, qualquer alteração feita se perde se a OLT reiniciar.
+```
 
 ---
 
 ## 2. Descoberta e Busca de ONUs
 
+Lista todas as ONUs conectadas na fibra que estão ligadas, com sinal chegando, mas ainda não foram provisionadas/autorizadas na OLT (mostra F/S/P e Serial Number):
+```text
 display ont autofind all
-Lista todas as ONUs conectadas na fibra que estão ligadas, com sinal chegando, mas ainda não foram provisionadas/autorizadas na OLT. Mostra o F/S/P (Frame/Slot/Port) e o Serial Number (SN).
+```
 
+Procura uma ONU em toda a OLT usando o Serial Number (ex: `48575443XXXXXXXX`), retornando Frame/Slot/Port, ONT-ID e status:
+```text
 display ont info by-sn <SERIAL>
-Procura uma ONU em toda a OLT usando o Serial Number (ex: 48575443XXXXXXXX). Retorna exatamente em qual Frame/Slot/Port e ONT-ID ela está cadastrada, além do status.
+```
 
+Procura uma ONU pela descrição cadastrada (geralmente nome do cliente ou código de contrato):
+```text
 display ont info by-desc <DESCRICAO>
-Procura uma ONU pela descrição cadastrada (geralmente nome do cliente ou código de contrato).
+```
 
+Localiza qual ONU está aprendendo determinado endereço MAC (formato `xxxx-xxxx-xxxx`) na rede:
+```text
 display ont info by-mac <MAC>
-Localiza qual ONU está aprendendo determinado endereço MAC (formato xxxx-xxxx-xxxx) na rede.
+```
 
+Entra na placa GPON do slot especificado para rodar comandos diretos nas portas daquela placa:
+```text
 interface gpon 0/<SLOT>
-Entra na placa GPON do slot especificado para rodar comandos diretos nas portas daquela placa.
+```
 
+*(Dentro da interface GPON)* Lista um resumo de todas as ONUs cadastradas naquela porta: ID, status (online/offline), último motivo de queda (`Last down cause`), tempo online e descrição:
+```text
 display ont info summary <PORTA>
-(Dentro da interface GPON) Lista um resumo de todas as ONUs cadastradas naquela porta: ID, status (online/offline), último motivo de queda (Last down cause), tempo online e descrição.
+```
 
+*(Dentro da interface GPON)* Mostra o raio-X completo de uma ONU específica: SN, descrição, status de controle, status de execução, perfis (`line-profile` e `srv-profile`) e motivo da última desconexão:
+```text
 display ont info <PORTA> <ONT-ID>
-(Dentro da interface GPON) Mostra o raio-X completo de uma ONU específica: SN, descrição, status de controle, status de execução, perfis (line-profile e srv-profile) e motivo da última desconexão.
+```
 
 ---
 
 ## 3. Diagnóstico Óptico, Histórico e Firmware
 
+*(Dentro da interface GPON)* Exibe os parâmetros ópticos em tempo real: potência de recepção na ONU (Rx), transmissão (Tx), potência recebida pela OLT (OLT Rx), temperatura do transceiver, voltagem e corrente de bias:
+```text
 display ont optical-info <PORTA> <ONT-ID>
-(Dentro da interface GPON) Exibe os parâmetros ópticos em tempo real: potência de recepção na ONU (Rx), potência de transmissão (Tx), potência recebida pela OLT (OLT Rx), temperatura do transceiver, voltagem e corrente de bias.
-Referência rápida de sinal Rx na ONU:
-- -15 dBm a -24 dBm: Ideal
-- -25 dBm a -27 dBm: Atenção (conector sujo, emenda ruim ou fibra dobrada)
-- Abaixo de -28 dBm: Crítico (perda de pacote ou queda constante)
+```
+> **Referência rápida de sinal Rx na ONU:**
+> - `-15 dBm` a `-24 dBm`: Ideal
+> - `-25 dBm` a `-27 dBm`: Atenção (conector sujo, emenda ruim ou fibra dobrada)
+> - Abaixo de `-28 dBm`: Crítico (perda de pacote ou queda constante)
 
+*(Dentro da interface GPON)* Lista o sinal óptico de todas as ONUs online daquela porta de uma vez só (excelente para identificar se a atenuação é geral na porta/splitter ou só em um cliente):
+```text
 display ont optical-info <PORTA> all
-(Dentro da interface GPON) Lista o sinal óptico de todas as ONUs online daquela porta de uma vez só. Excelente para identificar se um problema de atenuação é geral na porta/splitter ou só em um cliente.
+```
 
+*(Dentro da interface GPON)* Mostra o histórico das últimas quedas e reconexões da ONU, com data, hora e motivo (`dying-gasp` = falta de energia; `LOSi/LOBi` = rompimento ou perda de sinal óptico):
+```text
 display ont register-info <PORTA> <ONT-ID>
-(Dentro da interface GPON) Mostra o histórico das últimas quedas e reconexões da ONU, com data, hora e o motivo (ex: dying-gasp = falta de energia na casa do cliente; LOSi/LOBi = rompimento ou perda de sinal óptico).
+```
 
+*(Dentro da interface GPON)* Exibe o fabricante (Vendor ID), modelo exato do equipamento, versão de hardware e versão de firmware da ONU:
+```text
 display ont version <PORTA> <ONT-ID>
-(Dentro da interface GPON) Exibe o fabricante (Vendor ID), modelo exato do equipamento, versão de hardware e versão de firmware da ONU.
+```
 
+*(Dentro da interface GPON)* Verifica o estado físico da porta GPON na placa da OLT (se está ativa/online, potência do módulo SFP da OLT e se o laser está ligado):
+```text
 display port state <PORTA>
-(Dentro da interface GPON) Verifica o estado físico da porta GPON na placa da OLT (se está ativa/online, potência do módulo SFP da OLT e se o laser está ligado).
+```
 
 ---
 
 ## 4. Tráfego, MACs, VLANs e Service-Ports
 
+Mostra todos os service-ports (fluxos de serviço/VLANs) vinculados a uma ONU específica, indicando índice, S-VLAN, C-VLAN, GEM port e se está UP ou DOWN:
+```text
 display service-port port 0/<SLOT>/<PORTA> ont <ONT-ID>
-Mostra todos os service-ports (fluxos de serviço/VLANs) vinculados a uma ONU específica, indicando o índice do service-port, VLAN externa (S-VLAN), VLAN interna (C-VLAN), GEM port e se o estado está UP ou DOWN.
+```
 
+Mostra os endereços MAC que a OLT está aprendendo atrás daquela ONU (ex: roteador do cliente, computador ou PPPoE) para confirmar comunicação em camada 2:
+```text
 display mac-address port 0/<SLOT>/<PORTA> ont <ONT-ID>
-Mostra os endereços MAC que a OLT está aprendendo atrás daquela ONU (ex: roteador do cliente, computador ou PPPoE). Muito útil para confirmar se o equipamento do cliente está comunicando na camada 2.
+```
 
+Mostra os endereços MAC aprendidos especificamente dentro de um service-port (usando o número de índice retornado no `display service-port`):
+```text
 display mac-address service-port <INDEX>
-Mostra os endereços MAC aprendidos especificamente dentro de um service-port (usando o número de índice retornado no comando display service-port).
+```
 
+*(Dentro da interface GPON)* Mostra o status das portas LAN (Ethernet) da ONU: cabo conectado (`up/down`), velocidade negociada (`100M/1000M`) e duplex:
+```text
 display ont port state <PORTA> <ONT-ID> eth-port all
-(Dentro da interface GPON) Mostra o status das portas LAN (Ethernet) da ONU: se o cabo de rede está conectado (up/down), velocidade negociada (100M/1000M) e duplex.
+```
 
+*(Dentro da interface GPON)* Quando a ONU opera em modo router (e suporta OMCI/TR-069), mostra as interfaces WAN configuradas, IP recebido, gateway e status da conexão:
+```text
 display ont wan-info <PORTA> <ONT-ID>
-(Dentro da interface GPON) Quando a ONU opera em modo router (e suporta OMCI/TR-069), mostra as interfaces WAN configuradas, IP recebido, gateway e status da conexão.
+```
 
+*(Dentro da interface GPON)* Exibe a configuração de IP de gerência da ONU (útil para conferir se pegou IP via DHCP ou estático):
+```text
 display ont ipconfig <PORTA> <ONT-ID>
-(Dentro da interface GPON) Exibe a configuração de IP de gerência da ONU (útil quando precisa conferir se a ONU pegou IP de gerência via DHCP ou estático).
+```
 
+*(Dentro da interface GPON)* Mostra contadores de pacotes enviados/recebidos e erros de pacote (descartes, erros de CRC/BIP) para diagnosticar lentidão ou perda de pacote:
+```text
 display statistics ont <PORTA> <ONT-ID>
-(Dentro da interface GPON) Mostra contadores de pacotes enviados/recebidos e, principalmente, erros de pacote (descartes, erros de CRC/BIP) para diagnosticar lentidão ou perda de pacote.
+```
 
 ---
 
 ## 5. Manutenção, Reset e Ações Corretivas
 
+*(Dentro da interface GPON)* Reinicia remotamente a ONU especificada (equivalente a tirar da tomada e ligar de novo):
+```text
 ont reset <PORTA> <ONT-ID>
-(Dentro da interface GPON) Reinicia remotamente a ONU especificada. Equivalente a tirar da tomada e ligar de novo.
+```
 
+*(Dentro da interface GPON)* Desativa logicamente a ONU sem apagar o cadastro dela na OLT (útil para testes ou bloqueio temporário de ONU gerando loop/rogue):
+```text
 ont deactivate <PORTA> <ONT-ID>
-(Dentro da interface GPON) Desativa logicamente a ONU sem apagar o cadastro dela na OLT (útil para testes ou bloqueio temporário de ONU que está gerando loop/rogue).
+```
 
+*(Dentro da interface GPON)* Reativa uma ONU que foi desativada anteriormente:
+```text
 ont activate <PORTA> <ONT-ID>
-(Dentro da interface GPON) Reativa uma ONU que foi desativada anteriormente.
+```
 
+*(No modo config)* Remove o service-port especificado pelo índice (necessário rodar antes de deletar uma ONU):
+```text
 undo service-port <INDEX>
-(No modo config) Remove o service-port especificado pelo índice. Necessário rodar isso antes de deletar uma ONU, pois a OLT não deixa apagar a ONU enquanto houver service-port preso a ela.
+```
 
+*(Dentro da interface GPON)* Apaga completamente o cadastro/provisionamento da ONU na OLT:
+```text
 ont delete <PORTA> <ONT-ID>
-(Dentro da interface GPON) Apaga completamente o cadastro/provisionamento da ONU na OLT.
+```
 
+*(Dentro da interface GPON)* Desliga o laser da porta GPON (para ligar novamente: `port laser-switch <PORTA> on`). Usar com cuidado pois derruba todos os clientes daquela porta:
+```text
 port laser-switch <PORTA> off
-(Dentro da interface GPON) Desliga o laser da porta GPON. (Para ligar novamente: port laser-switch <PORTA> on). Usar com cuidado pois derruba todos os clientes daquela porta.
+```
 
 ---
 
 ## 6. Alarmes e Logs
 
+Lista todos os alarmes ativos no momento em toda a OLT (placas fora, portas em LOS, temperatura alta, fonte de energia, etc.):
+```text
 display alarm active all
-Lista todos os alarmes ativos no momento em toda a OLT (placas fora, portas em LOS, temperatura alta, fonte de energia, etc.).
+```
 
+Mostra o histórico recente de alarmes que ocorreram e já foram normalizados:
+```text
 display alarm history all list
-Mostra o histórico recente de alarmes que ocorreram e já foram normalizados.
+```
 
+Exibe o buffer de logs recentes da OLT (comandos executados, eventos de sistema, quedas de link e erros):
+```text
 display logbuffer
-Exibe o buffer de logs recentes da OLT (comandos executados, eventos de sistema, quedas de link e erros).
+```
