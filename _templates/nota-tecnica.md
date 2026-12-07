@@ -1,23 +1,14 @@
----
-titulo: "Título da Nota"
-area: "redes | seguranca | infra | dev"
-tags: [tag1, tag2]
-status: "ativo"
----
+# Título da nota
 
-# Título da Nota
+Resumo rápido do que é ou qual BO resolve.
 
-## Contexto / Problema
-Descreva em 2-3 linhas o cenário técnico ou a falha investigada.
-
-## Comandos / Configuração
 ```bash
-# Comandos validados (nunca incluir senhas, chaves ou IPs reais de produção)
+# comandos aqui (sempre sem senha ou IP real de produção)
 ```
 
-## Validação & Troubleshooting
-* O que observar para confirmar que funcionou.
-* Erros comuns e como diagnosticar.
+Coisas pra lembrar:
+- detalhe 1
+- detalhe 2
 
-## Notas Relacionadas
-* [[README]]
+Relacionado: [[README]]
+#tag1 #tag2

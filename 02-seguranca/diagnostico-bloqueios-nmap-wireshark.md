@@ -1,32 +1,22 @@
----
-titulo: "Diagnóstico de Bloqueios — MTR, Nmap & Wireshark"
-area: "seguranca"
-tags: [nmap, wireshark, tcpdump, mtr, firewall, troubleshooting, seguranca]
----
+# Diagnosticar bloqueio de acesso (MTR, Nmap e Wireshark)
 
-# Diagnóstico de Bloqueios — MTR, Nmap & Wireshark
-
-## Fluxo de Investigação (Prefixo / Serviço Inacessível)
-Usar IPs de exemplo RFC 5737 (`203.0.113.10`) substituindo pelo destino investigado:
+Quando um site ou IP para de responder e precisa descobrir se é rota, firewall nosso ou blacklist no destino (usando `203.0.113.10` só como exemplo):
 
 ```bash
-# 1. Identificar em qual salto o tráfego para ou sofre perda de pacotes
+# 1. ver em qual salto o pacote morre
 mtr -rwzc 10 203.0.113.10
 
-# 2. Verificar se a porta retorna open, filtered (silent drop) ou closed (RST)
+# 2. ver se a porta tá open, filtered (drop silencioso) ou closed (RST)
 nmap -Pn -sT -p 80,443 --reason 203.0.113.10
 
-# 3. Capturar pacotes para análise de handshake no Wireshark
-sudo tcpdump -i eth0 host 203.0.113.10 -w /tmp/debug_bloqueio.pcap
+# 3. capturar o tráfego pra abrir no Wireshark (nunca commitar .pcap)
+sudo tcpdump -i eth0 host 203.0.113.10 -w /tmp/debug.pcap
 ```
 
-> **Segurança:** Nunca commitar arquivos `.pcap` em repositórios públicos (já bloqueado no `.gitignore`).
+Filtros que mais uso no Wireshark:
+- `tcp.flags.reset == 1` -> conexão derrubada com RST (bloqueio ativo)
+- `tcp.analysis.retransmission` -> pacote indo sem resposta (cheiro forte de DROP/blacklist)
+- `tls.handshake` -> checar se só morre depois de mandar o SNI no Client Hello
 
-## Filtros Essenciais no Wireshark
-* `tcp.flags.reset == 1` — Conexão encerrada ativamente (RST) por firewall/IPS ou host destino.
-* `tcp.analysis.retransmission` — Pacotes enviados sem ACK (indício típico de `DROP` silencioso / blacklist).
-* `tls.handshake` — Verificar se o bloqueio ocorre somente após o envio do SNI no `Client Hello`.
-
-## Notas Relacionadas
-* [[opnsense-isolamento-vlan-iot]]
-* [[mikrotik-vpn-l2tp-ipsec]]
+Ver também: [[opnsense-isolamento-vlan-iot]] [[mikrotik-vpn-l2tp-ipsec]]
+#seguranca #nmap #wireshark #troubleshooting

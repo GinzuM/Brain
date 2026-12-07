@@ -1,45 +1,37 @@
----
-titulo: "OLT Huawei — Diagnóstico de ONUs (GPON)"
-area: "redes"
-tags: [huawei, olt, onu, gpon, fibra, redes]
----
+# OLT Huawei - Comandos de ONU (GPON)
 
-# OLT Huawei — Diagnóstico de ONUs (GPON)
+Entrar no modo privilegiado e de configuração:
 
-## Acesso aos Modos de Privilégio
 ```text
 enable
 config
 ```
 
-## Descoberta e Status Geral
-```text
-# Listar ONUs aguardando provisionamento
-display ont autofind all
+Ver ONUs esperando provisionamento:
 
-# Entrar na placa GPON (ex: frame 0 / slot 1) e listar resumo da porta 0
+```text
+display ont autofind all
+```
+
+Checar as ONUs em uma placa/porta específica (ex: frame 0, slot 1, porta 0):
+
+```text
 interface gpon 0/1
 display ont info summary 0
-
-# Detalhes completos de uma ONU específica
-display ont info 0 <ONT-ID>
+display ont info 0 <ont-id>
 ```
 
-## Leitura Óptica e Firmware
+Conferir sinal óptico, temperatura e firmware:
+
 ```text
-# Potência Rx/Tx, temperatura e tensão da ONU
-display ont optical-info <PORT> <ONT-ID>
-
-# Modelo e versão de firmware da ONU
-display ont version <PORT> <ONT-ID>
+display ont optical-info <porta> <ont-id>
+display ont version <porta> <ont-id>
 ```
 
-## Referência Rápida de Sinal Óptico (GPON)
-| Faixa (Rx) | Estado | Ação Recomendada |
-| :--- | :--- | :--- |
-| **`-15 dBm` a `-24 dBm`** | Ideal | Operação normal |
-| **`-25 dBm` a `-27 dBm`** | Atenção | Checar conector, emenda/fusão ou curvatura |
-| **Abaixo de `-28 dBm`** | Crítico | Alto risco de perda de pacotes ou queda |
+Referência rápida de sinal Rx:
+- -15 dBm a -24 dBm: de boa
+- -25 dBm a -27 dBm: já merece checar conector, fusão ou fibra dobrada
+- abaixo de -28 dBm: crítico, vai cair ou perder pacote
 
-## Notas Relacionadas
-* [[mikrotik-sfp-e-onu-stick]]
+Ver também: [[mikrotik-sfp-e-onu-stick]]
+#redes #huawei #olt #gpon

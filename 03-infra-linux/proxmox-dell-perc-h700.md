@@ -1,20 +1,12 @@
----
-titulo: "Proxmox VE em Dell PowerEdge — PERC H700 e Rede CIDR"
-area: "infra"
-tags: [proxmox, dell, poweredge, perc-h700, virtualizacao, infra]
----
+# Proxmox em Dell PowerEdge (PERC H700 e Rede)
 
-# Proxmox VE em Dell PowerEdge
+Sobre a controladora PERC H700:
+- Ela é RAID de hardware puro, não tem modo HBA / IT Mode.
+- Não inventar de subir ZFS em cima do RAID dela porque o ZFS perde controle direto de SMART e cache. Com a H700, cria o RAID na controladora e usa `LVM-Thin` ou `ext4` no Proxmox.
+- Sempre atualizar firmware da PERC e da BIOS antes de colocar em produção pra não dar erro bobo de disco ou boot.
 
-## 1. Controladora RAID PERC H700
-* A **PERC H700** opera exclusivamente como controladora RAID de hardware (não possui modo HBA / IT Mode nativo).
-* **Evitar ZFS sobre RAID de hardware:** O ZFS precisa de acesso direto aos discos (SMART e controle de cache) para garantir integridade.
-  * Com PERC H700: criar o array na controladora e usar **`LVM-Thin`** ou **`ext4`** no Proxmox.
-  * Para usar ZFS corretamente: migrar para uma HBA em IT Mode (ex: PERC H310/HBA330 flasheada).
-* Atualizar firmware da PERC e BIOS antes do deploy evita erros de detecção de discos e instabilidade no boot.
+Ajuste de rede estática em `/etc/network/interfaces`:
 
-## 2. Configuração de Rede (CIDR)
-Arquivo: `/etc/network/interfaces`
 ```text
 auto vmbr0
 iface vmbr0 inet static
@@ -25,11 +17,11 @@ iface vmbr0 inet static
     bridge-fd 0
 ```
 
-Aplicar alteração sem reiniciar o host (requer pacote `ifupdown2`):
+Aplicar sem derrubar o servidor (precisa do `ifupdown2` instalado):
+
 ```bash
 ifreload -a
 ```
 
-## Notas Relacionadas
-* [[ipmitool-idrac-gerenciamento]]
-* [[ubuntu-bash-hardening-e-oomd]]
+Ver também: [[ipmitool-idrac-gerenciamento]] [[ubuntu-bash-hardening-e-oomd]]
+#infra #proxmox #dell

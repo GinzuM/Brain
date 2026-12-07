@@ -1,25 +1,13 @@
----
-titulo: "Hardening — Vercel + Supabase (RLS e Chaves)"
-area: "dev"
-tags: [vercel, supabase, seguranca, rls, sso, web, dev]
----
+# Vercel + Supabase - Checklist de segurança
 
-# Hardening — Vercel + Supabase
+Chaves no `.env`:
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`: vai pro navegador, então só é segura se o RLS estiver ligado e configurado.
+- `SUPABASE_SERVICE_ROLE_KEY`: passa por cima de todo o RLS. Jamais colocar prefixo `NEXT_PUBLIC_` e nunca subir pro Git. Só usar no backend/API Route.
 
-## 1. Separação Estrita de Chaves (`.env`)
-| Variável | Exposição | Regra de Segurança |
-| :--- | :--- | :--- |
-| **`NEXT_PUBLIC_SUPABASE_ANON_KEY`** | Client-side (Navegador) | Segura **somente** quando todas as tabelas possuem RLS ativo e restritivo. |
-| **`SUPABASE_SERVICE_ROLE_KEY`** | Server-side apenas | Ignora completamente o RLS. **Nunca** usar prefixo `NEXT_PUBLIC_` e nunca commitar no Git. |
+Row Level Security (RLS):
+- Ligar em todas as tabelas do schema `public` e travar `SELECT/INSERT/UPDATE/DELETE` pelo `auth.uid()`. Sem isso, qualquer pessoa pega a `anon key` no DevTools e lê ou altera o banco inteiro pela API REST.
 
-## 2. Row Level Security (RLS) Obrigatório
-* Habilitar RLS em **todas** as tabelas do schema `public`.
-* Criar políticas explícitas vinculadas a `auth.uid()` para `SELECT`, `INSERT`, `UPDATE` e `DELETE`.
-* Sem RLS, qualquer usuário com a `anon key` (que é pública no front-end) consegue consultar ou modificar registros diretamente pela API REST do Supabase.
+Login / SSO / conteúdo pago:
+- Não segurar acesso só com redirect no front-end. Sempre validar a sessão/JWT no servidor (Middleware ou API) antes de liberar a página ou os dados.
 
-## 3. Controle de Acesso & SSO Hub
-* Nunca depender apenas de redirecionamento no front-end (JavaScript) para proteger conteúdo pago ou rotas administrativas.
-* Validar a sessão/token JWT sempre no **servidor** (Middleware / API Route / Server Component) antes de retornar dados sensíveis.
-
-## Notas Relacionadas
-* [[opnsense-isolamento-vlan-iot]]
+#dev #supabase #vercel #seguranca

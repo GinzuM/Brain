@@ -1,39 +1,25 @@
----
-titulo: "UniFi — Descoberta de APs Offline & Planejamento Wi-Fi"
-area: "redes"
-tags: [unifi, wifi, troubleshooting, lldp, arp, redes]
----
+# UniFi - Achar AP offline e ajustar Wi-Fi
 
-# UniFi — Descoberta de APs Offline & Planejamento Wi-Fi
-
-## 1. Localizar APs Offline na Rede (Layer 2)
-Quando um AP some da controladora, validar conectividade física e descoberta local antes de resetar o equipamento:
+Quando um AP some da controladora, confere primeiro na rede local antes de sair resetando:
 
 ```bash
-# Verificar vizinhança LLDP/CDP em host Linux ou switch
+# checar vizinhos LLDP
 lldpcli show neighbors
 
-# Varredura ARP na sub-rede local filtrando fabricante Ubiquiti
+# varrer ARP filtrando Ubiquiti
 sudo arp-scan --localnet | grep -iE "ubiquiti|ui"
 ```
 
-## 2. Reapontar Controladora via SSH no AP
-```bash
-# Ver status atual e URL de inform
-info
+Se conseguir entrar no AP via SSH, vê o status e reaponta a controladora:
 
-# Forçar reconexão com a controladora
-set-inform http://<IP-CONTROLLER>:8080/inform
+```bash
+info
+set-inform http://<ip-controladora>:8080/inform
 ```
 
-## 3. Planejamento de Canais e Potência (Mitigação de Interferência)
-* **2.4 GHz:**
-  * Usar exclusivamente canais **1, 6 ou 11**.
-  * Largura fixa em **20 MHz** (40 MHz em 2.4 GHz gera sobreposição severa).
-  * Potência em **Low** ou **Medium** (evitar `Auto`, que normalmente fixa em High e causa sticky clients).
-* **5 GHz:**
-  * Largura em **40 MHz** (alta densidade de APs) ou **80 MHz** (ambientes limpos).
-  * Alternar canais não sobrepostos entre APs fisicamente próximos.
+Ajuste básico de canais pra parar de dar interferência:
+- 2.4 GHz: só canal 1, 6 ou 11, largura travada em 20 MHz. Tira a potência do `Auto` (que costuma cravar no talo) e joga em `Low` ou `Medium`.
+- 5 GHz: 40 MHz se tiver muito AP perto, 80 MHz se o espectro estiver limpo, sempre alternando canais entre APs vizinhos.
 
-## Notas Relacionadas
-* [[opnsense-isolamento-vlan-iot]]
+Ver também: [[opnsense-isolamento-vlan-iot]]
+#redes #unifi #wifi

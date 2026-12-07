@@ -1,44 +1,29 @@
----
-titulo: "Ubuntu — Scripts Bash Seguros, Auditoria e systemd-oomd"
-area: "infra"
-tags: [ubuntu, bash, linux, systemd, oomd, automacao, infra]
----
+# Ubuntu - Scripts Bash, checagem de erros e OOMD
 
-# Ubuntu — Automação Bash & Estabilidade
-
-## 1. Cabeçalho Padrão de Hardening em Bash
-Sempre iniciar scripts de provisionamento/automação em modo estrito para abortar imediatamente em caso de erro ou variável não declarada:
+Em qualquer script Bash de automação, colocar no topo pra ele parar se der erro ou variável vazia em vez de sair quebrando o resto:
 
 ```bash
 #!/usr/bin/env bash
 set -euo pipefail
 ```
 
-## 2. Auditoria Rápida Pós-Provisionamento
+Checagem rápida depois de configurar máquina ou subir serviço:
+
 ```bash
-# Listar unidades systemd com falha
 systemctl --failed
-
-# Exibir apenas erros críticos do boot atual
 journalctl -p 3 -xb
-
-# Verificar integridade de pacotes .deb e listar snaps ativos
 sudo apt --fix-broken install
 snap list
 ```
 
-## 3. Proteção de Memória (`systemd-oomd`)
-Atua antes do travamento total por exaustão de RAM (OOM Killer do kernel), encerrando apenas o cgroup/processo problemático.
+Sobre travamento por falta de RAM (`systemd-oomd`):
+O OOMD mata o processo/cgroup que está comendo toda a memória antes de travar o desktop inteiro.
 
 ```bash
-# Status do serviço e estado atual dos grupos monitorados
 systemctl status systemd-oomd
 oomctl
-
-# Revisar limites configurados
 cat /etc/systemd/oomd.conf
 ```
 
-## Notas Relacionadas
-* [[proxmox-dell-perc-h700]]
-* [[mikrotik-vpn-l2tp-ipsec]]
+Ver também: [[proxmox-dell-perc-h700]] [[mikrotik-vpn-l2tp-ipsec]]
+#infra #ubuntu #bash #linux
