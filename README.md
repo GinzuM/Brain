@@ -8,7 +8,7 @@ Compatível com **Obsidian** e navegável direto pelo GitHub.
 
 ## Mapa Mental
 
-[![Ginzu Brain Graph](./assets/brain-graph.svg)](https://ginzum.github.io/Brain/)
+
 
 ---
 
