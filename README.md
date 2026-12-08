@@ -6,14 +6,6 @@ Compatível com **Obsidian** e navegável direto pelo GitHub.
 
 ---
 
-## Mapa Mental
-
-
-
----
-
----
-
 ## Índice de Conteúdo
 
 ### Redes
