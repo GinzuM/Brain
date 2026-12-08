@@ -8,51 +8,9 @@ Compatível com **Obsidian** e navegável direto pelo GitHub.
 
 ## Mapa Mental
 
-```mermaid
-graph LR
-    B((Brain))
+[![Ginzu Brain Graph](./assets/brain-graph.svg)](https://ginzum.github.io/Brain/)
 
-    B --- R([Redes])
-    B --- S([Seguranca])
-    B --- L([Linux])
-    B --- D([Dev])
-    B --- M([Monitoramento])
-    B --- H([Homelab])
-
-    R --- R1(OLT Huawei)
-    R --- R2(MikroTik)
-    R --- R3(UniFi / Grandstream)
-    R --- R4(VoIP / SIP)
-    R --- R5(Wireshark)
-    R --- R6(Troubleshooting CLI)
-
-    S --- S1(OPNsense)
-    S --- S2(Fortinet)
-    S --- S3(Auditoria & Nmap)
-    S --- S4(IBSEC)
-
-    L --- L1(Administracao)
-    L --- L2(Proxmox & Dell)
-    L --- L3(Dominio AD)
-
-    D --- D1(Git & GitHub)
-    D --- D2(Web & Deploy)
-    D --- D3(Backend & Banco)
-
-    M --- M1(Zabbix & Grafana)
-    M --- M2(Wanguard & NetFlow)
-
-    H --- H1(Infra Base)
-    H --- H2(Servicos & Midia)
-
-    classDef core fill:#1f2937,stroke:#60a5fa,stroke-width:2px,color:#f9fafb;
-    classDef area fill:#111827,stroke:#9ca3af,stroke-width:1px,color:#e5e7eb;
-    classDef leaf fill:transparent,stroke:#4b5563,stroke-width:1px,color:#9ca3af;
-
-    class B core;
-    class R,S,L,D,M,H area;
-    class R1,R2,R3,R4,R5,R6,S1,S2,S3,S4,L1,L2,L3,D1,D2,D3,M1,M2,H1,H2 leaf;
-```
+---
 
 ---
 
